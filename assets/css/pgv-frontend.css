@@ -1,0 +1,270 @@
+/**
+ * Product Gallery Video: the video slide, its nav thumbnail and the enlarge
+ * overlay.
+ *
+ * Restyle through the custom properties instead of the selectors; set them
+ * on the gallery, the slide or :root.
+ *
+ *   --pgv-accent       Hover colour of the buttons (Flatsome's primary colour
+ *                      when present).
+ *   --pgv-placeholder  Slide background while the video loads.
+ *   --pgv-radius       Corner radius of the slide.
+ *   --pgv-ratio        Width / height of the slide, such as 1 / 1. Defaults to
+ *                      the ratio of the gallery's main image
+ *                      (--pgv-gallery-ratio, set on the slide), else the
+ *                      poster's own.
+ */
+
+.pgv-slide,
+.pgv-overlay {
+	--pgv-accent-default: var(--primary-color, #111);
+	--pgv-placeholder-default: #f2f2f2;
+	--pgv-radius-default: 0;
+}
+
+/* --- Slide --- */
+.pgv-slide {
+	position: relative;
+	overflow: hidden;
+	aspect-ratio: var(--pgv-ratio, var(--pgv-gallery-ratio, auto));
+	border-radius: var(--pgv-radius, var(--pgv-radius-default));
+	background: var(--pgv-placeholder, var(--pgv-placeholder-default));
+}
+
+/* Gives the slide its height when no ratio is known; otherwise only there
+   for the gallery scripts, which read its data attributes. */
+.pgv-slide .pgv-poster {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.pgv-media,
+.pgv-embed {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--pgv-placeholder, var(--pgv-placeholder-default));
+	border-radius: inherit;
+}
+
+.pgv-media video.pgv-video {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.pgv-embed iframe {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	border-radius: inherit;
+}
+
+/* WooCommerce's hover zoom would lay the poster over the video. */
+.pgv-slide .zoomImg {
+	display: none !important;
+}
+
+/* --- Enlarge button --- */
+.pgv-enlarge {
+	position: absolute;
+	right: 14px;
+	bottom: 14px;
+	z-index: 3;
+	width: 44px;
+	height: 44px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.55);
+	box-shadow: none;
+	cursor: pointer;
+	transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.pgv-enlarge:hover,
+.pgv-enlarge:focus-visible {
+	background: var(--pgv-accent, var(--pgv-accent-default));
+	transform: scale(1.06);
+}
+
+.pgv-enlarge:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+}
+
+.pgv-enlarge__icon,
+.pgv-enlarge__icon::before,
+.pgv-enlarge__icon::after {
+	box-sizing: border-box;
+}
+
+.pgv-enlarge__icon {
+	position: relative;
+	display: block;
+	width: 18px;
+	height: 18px;
+	margin: 0 auto;
+}
+
+/* Corner "expand" arrows */
+.pgv-enlarge__icon::before,
+.pgv-enlarge__icon::after {
+	content: "";
+	position: absolute;
+	width: 8px;
+	height: 8px;
+	border: 2px solid #fff;
+}
+
+.pgv-enlarge__icon::before {
+	top: 0;
+	left: 0;
+	border-right: 0;
+	border-bottom: 0;
+}
+
+.pgv-enlarge__icon::after {
+	right: 0;
+	bottom: 0;
+	border-top: 0;
+	border-left: 0;
+}
+
+/* --- Nav thumbnail: Flatsome (.pgv-thumb__play) and WooCommerce (::after) --- */
+.pgv-thumb,
+.pgv-thumb > a {
+	position: relative;
+}
+
+.pgv-thumb > a {
+	display: block;
+}
+
+.pgv-thumb__play,
+.flex-control-thumbs li.pgv-thumb::after,
+.flex-control-nav li.pgv-thumb::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	z-index: 1;
+	width: 0;
+	height: 0;
+	transform: translate(-40%, -50%);
+	border-style: solid;
+	border-width: 7px 0 7px 12px;
+	border-color: transparent transparent transparent #fff;
+	filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.6));
+	pointer-events: none;
+}
+
+.flex-control-thumbs li.pgv-thumb,
+.flex-control-nav li.pgv-thumb {
+	position: relative;
+}
+
+/* Dark overlay under the play icon */
+.pgv-thumb > a::before,
+.flex-control-thumbs li.pgv-thumb::before,
+.flex-control-nav li.pgv-thumb::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	background: rgba(0, 0, 0, 0.25);
+	pointer-events: none;
+}
+
+/* --- Enlarge overlay --- */
+body.pgv-overlay-open {
+	overflow: hidden;
+}
+
+.pgv-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 100000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 4vmin;
+	background: rgba(15, 15, 15, 0.9);
+	animation: pgv-fade 0.25s ease;
+}
+
+@keyframes pgv-fade {
+
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.pgv-overlay {
+		animation: none;
+	}
+
+	.pgv-enlarge {
+		transition: none;
+	}
+}
+
+.pgv-overlay__frame {
+	position: relative;
+	width: min(1100px, 92vw);
+	max-height: 88vh;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	background: #000;
+	border-radius: 8px;
+	box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+}
+
+.pgv-overlay__media {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	object-fit: contain;
+	background: #000;
+}
+
+.pgv-overlay__close {
+	position: absolute;
+	top: 14px;
+	right: 18px;
+	z-index: 2;
+	width: 44px;
+	height: 44px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	font-size: 30px;
+	line-height: 1;
+	color: #fff;
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+	cursor: pointer;
+}
+
+.pgv-overlay__close:hover,
+.pgv-overlay__close:focus-visible {
+	color: var(--pgv-accent, var(--pgv-accent-default));
+}
