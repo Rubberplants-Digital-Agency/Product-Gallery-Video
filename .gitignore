@@ -1,0 +1,12 @@
+*.log
+.DS_Store
+._*
+__MACOSX/
+Thumbs.db
+.idea/
+.vscode/
+/vendor/
+node_modules/
+*.zip
+.worktrees/
+CLAUDE.local.md
