@@ -1,0 +1,27 @@
+/**
+ * Product Gallery Video: media pickers in the Gallery video tab.
+ */
+
+#pgv_gallery_video_data .pgv-media-preview {
+	display: inline-block;
+	margin-right: 6px;
+	vertical-align: middle;
+}
+
+#pgv_gallery_video_data .pgv-media-preview:empty {
+	display: none;
+}
+
+#pgv_gallery_video_data .pgv-media-preview img {
+	display: block;
+	width: 60px;
+	height: 60px;
+	object-fit: cover;
+	border-radius: 2px;
+}
+
+#pgv_gallery_video_data .pgv-media-field .description {
+	display: block;
+	clear: both;
+	margin: 6px 0 0;
+}
